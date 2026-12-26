@@ -15,6 +15,7 @@ map f (x:xs) = f x : map f xs
 
 {-
 Prove composition law for map
+
 Show map f . map g = map (f . g)
 map f . map g [] = map f (map g []) = map f [] = []
 map (f . g) [] = []
@@ -36,3 +37,45 @@ instance Functor Treee where
     fmap f (Sprout x y) = Sprout (f x) (f y)
     fmap f (Fork lt m rt) = Fork (fmap f lt) (f m) (fmap f rt)
 --Obvious proof
+
+{-
+instance Applicative [] where
+    pure :: a -> [a]
+    pure x = [x]
+    (<*>) :: [a -> b] -> [a] -> [b]
+    [] <*> _ = []
+    (f:fs) <*> xs = map f xs ++ (fs <*> xs)
+    
+    Another way of thinking about it
+    fs <*> xs = [f x | f <- fs, x <- xs]
+-}
+
+{-
+Prove that pure f <*> xs = map f xs for lists
+
+pure f <*> xs = [f] <*> xs =
+(f:[]) <*> xs = map f xs ++ ([] <*> xs) =
+map f xs ++ [] = map f xs
+ -}
+
+{-
+instance Applicative Maybe where
+    pure :: a -> Maybe a
+    pure = Just
+    (<*>) :: Maybe (a -> b) -> Maybe a -> Maybe b
+    Nothing <*> _ = Nothing
+    Just f <*> mx = fmap f mx
+    
+Prove mf <*> pure x = pure (\f -> f x) <*> mf using applicative for maybes
+
+Nothing <*> pure x = Nothing
+pure (\f -> f x) <*> Nothing = (Just (\f -> f x)) <*> Nothing =
+fmap (\f -> f x) Nothing = Nothing
+
+(Just f) <*> (pure x) = (Just f) <*> (Just x) =
+fmap f (Just x) = Just (f x)
+pure (\f -> f x) <*> (Just f) = (Just (\f -> f x)) <*> (Just f) =
+fmap (\f -> f x) (Just f) = Just (f x)
+-}
+
+--Prove the same for lists but cba
