@@ -79,3 +79,10 @@ fmap (\f -> f x) (Just f) = Just (f x)
 -}
 
 --Prove the same for lists but cba
+{-
+instance Monoid m => Applicative ((,) m) where
+    pure :: a -> (m, a)
+    pure x = (mempty, x)
+    (<*>) :: (m, a -> b) -> (m, a) -> (m, b)
+    (m1, f) <*> (m2, a) = (m1 <> m2, f a)
+-}
