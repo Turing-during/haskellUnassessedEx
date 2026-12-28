@@ -87,6 +87,12 @@ instance Monoid m => Applicative ((,) m) where
     (m1, f) <*> (m2, a) = (m1 <> m2, f a)
 -}
 
-sequence :: Applicative f => [f a] -> f [a]
-sequence [] = pure []
-sequence (mx:mxs) = ((\x -> (x :)) <$> mx) <*> Main.sequence mxs
+sequencey :: Applicative f => [f a] -> f [a]
+sequencey [] = pure []
+sequencey (mx:mxs) = (:) <$> mx <*> sequencey mxs
+
+traversey :: Applicative f => [a] -> (a -> f b) -> f [b]
+traversey xs f = sequencey $ map f xs
+
+replicateEM :: Applicative f => Int -> f a -> f [a]
+replicateEM n mx = sequencey (replicate n mx)
