@@ -86,3 +86,7 @@ instance Monoid m => Applicative ((,) m) where
     (<*>) :: (m, a -> b) -> (m, a) -> (m, b)
     (m1, f) <*> (m2, a) = (m1 <> m2, f a)
 -}
+
+sequence :: Applicative f => [f a] -> f [a]
+sequence [] = pure []
+sequence (mx:mxs) = ((\x -> (x :)) <$> mx) <*> Main.sequence mxs
