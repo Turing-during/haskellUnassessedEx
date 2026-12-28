@@ -1,3 +1,5 @@
+import Data.Bool
+
 maybeMap :: (a -> b) -> Maybe a -> Maybe b
 maybeMap f (Just x) = Just (f x)
 maybeMap _ Nothing = Nothing
@@ -96,3 +98,6 @@ traversey xs f = sequencey $ map f xs
 
 replicateEM :: Applicative f => Int -> f a -> f [a]
 replicateEM n mx = sequencey (replicate n mx)
+
+filterEM :: Monad m => (a -> m Bool) -> [a] -> m [a]
+filterEM f xs = 
