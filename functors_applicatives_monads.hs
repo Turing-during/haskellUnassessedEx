@@ -99,5 +99,29 @@ traversey xs f = sequencey $ map f xs
 replicateEM :: Applicative f => Int -> f a -> f [a]
 replicateEM n mx = sequencey (replicate n mx)
 
+{-
 filterEM :: Monad m => (a -> m Bool) -> [a] -> m [a]
-filterEM f xs = 
+filterEM _ [] = return []
+filterEM f (x:xs) = do
+    flag <- f x
+    ys <- filterEM f xs
+    return (if flag then x:ys else ys)
+-}
+
+filterEM :: Applicative f => (a -> f Bool) -> [a] -> f [a]
+filterEM _ [] = pure []
+filterEM f (x:xs) = bool id (x:) <$> f x <*> filterEM f xs
+
+filterIO :: Show a => [a] -> IO [a]
+filterIO = filterEM $ \x -> do
+    putStr ("Do you want to keep " ++ show x ++ "? ")
+    read <$> getLine
+
+(<**) :: Applicative f => f a -> f b -> f a
+mx <** my = const <$> mx <*> my
+
+(**>) :: Applicative f => f a -> f b -> f b
+mx **> my = flip const <$> mx <*> my
+
+forever :: Applicative f => f a -> f b
+forever mx = mx **> (forever mx)
