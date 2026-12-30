@@ -125,3 +125,48 @@ mx **> my = flip const <$> mx <*> my
 
 forever :: Applicative f => f a -> f b
 forever mx = mx **> (forever mx)
+
+{-
+instance Monoid m => Monad ((,) m) where
+    (>>=) :: (m, a) -> (a -> (m, b)) -> (m, b)
+    (m, x) >>= f = (m <> m', y)
+        where
+            (m', y) = f x
+-}
+
+whenM :: Monad m => m Bool -> m () -> m ()
+whenM mb action = do
+    cond <- mb
+    if cond
+        then action
+        else return ()
+
+whileM :: Monad m => m Bool -> m ()
+whileM mb = whenM mb (whileM mb)
+
+{-
+farewell :: IO ()
+farewell = whileM $ do
+    putStr "Miss me??? "
+    res <- getLine
+    if res == "yes" 
+        then return False
+        else return True
+-}
+
+farewell :: IO ()
+farewell = whileM $ do
+    putStr "Miss me??? "
+    (/= "yes") <$> getLine
+
+foldEM :: Monad m => (b -> a -> m b) -> b -> [a] -> m b
+foldEM _ acc [] = return acc
+foldEM f acc (x:xs) = do
+    res <- f acc x
+    foldEM f res xs
+
+foldrEM :: Monad m => (a -> b -> m b) -> b -> [a] -> m b
+foldrEM _ k [] = return k
+foldrEM f k (x:xs) = do
+    res <- foldrEM f k xs
+    f x res
